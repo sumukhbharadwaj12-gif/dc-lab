@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Communication Laboratory | Manual Code</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2e;--panel2:#18233b;--ink:#edf3ff;--muted:#a9b7d0;--accent:#75d5c2;--line:#2a3855;--code:#080d18}*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#1b3850 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}.wrap{max-width:1180px;margin:auto;padding:28px 20px 70px}.hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#17263d,#11182a)}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:12px}.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:10px 0}.hero p{color:var(--muted);max-width:760px;margin:0}.layout{display:grid;grid-template-columns:245px 1fr;gap:20px;margin-top:22px}.nav,.content{background:var(--panel);border:1px solid var(--line);border-radius:18px}.nav{padding:14px;height:max-content;position:sticky;top:16px}.nav strong{display:block;padding:8px 10px 12px}.nav button{display:block;width:100%;text-align:left;background:transparent;color:var(--muted);border:0;padding:11px 12px;border-radius:10px;cursor:pointer;font:inherit}.nav button.active,.nav button:hover{background:var(--panel2);color:var(--ink)}.content{padding:clamp(16px,3vw,28px);min-width:0}.section{display:none}.section.active{display:block}.tag{display:inline-block;border:1px solid #315c59;color:var(--accent);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700}.section h2{margin:8px 0 4px;font-size:27px}.muted{color:var(--muted)}.note{padding:13px 15px;background:#1a263b;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;margin:16px 0}.codehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}.codehead h3{margin:0;font-size:16px}.copy{border:1px solid #3a526e;background:#20334d;color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer}.copy:hover{border-color:var(--accent)}pre{margin:0;padding:18px;background:var(--code);border:1px solid #24334b;border-radius:12px;overflow:auto;color:#d8e6ff;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.placeholder{padding:18px;border:1px dashed #52617b;border-radius:12px;color:var(--muted)}.footer{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}.mobilehint{display:none}@media(max-width:780px){.layout{grid-template-columns:1fr}.nav{position:static}.navlist{display:grid;grid-template-columns:1fr 1fr}.mobilehint{display:block;color:var(--muted);font-size:12px;padding:0 10px 8px}}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">MIT Mysore · ECE · M23BECL504</div><h1>Digital Communication Laboratory</h1><p>Manual-based experiment code collection. The code shown here is transcribed from the photographs you supplied. MATLAB code is kept as MATLAB; it is not converted into Python.</p></header>
+<div class="layout"><aside class="nav"><strong>Experiments</strong><div class="mobilehint">Choose an experiment</div><div class="navlist">
+<button class="active" data-target="dm">Delta Modulation</button><button data-target="dpsk">Experiment 10 · DPSK</button><button data-target="qpsk">Experiment 11 · QPSK</button><button data-target="rc">Raised Cosine / Eye</button><button data-target="pcm">PCM</button></div></aside>
+<section class="content">
+<article class="section active" id="dm"><span class="tag">Manual code visible</span><h2>Delta Modulation</h2><p class="muted">The supplied pages show the parameter setup, modulation loop and three plotting sections. This is the MATLAB code transcribed from those visible portions.</p>
+<div class="note">The first page photo begins partway through the plotting section; the code below combines the visible setup, loop and plot lines from your photos. Check against your printed manual before submission.</div>
+<div class="codehead"><h3>MATLAB code</h3><button class="copy" data-copy="dmcode">Copy code</button></div><pre id="dmcode">clc;
+clear;
+
+% Parameters
+fs = 10000;              % Sampling Frequency (Hz)
+t = 0:1/fs:0.01;         % Time vector (10 ms duration)
+fm = 1000;               % Frequency of the input sine wave
+x = sin(2*pi*fm*t);      % Input signal
+
+delta = 0.1;             % Step size
+xq = zeros(size(x));     % Quantized output
+eq = zeros(size(x));     % Error signal
+dm = zeros(size(x));     % Delta modulated signal
+
+% Initial condition
+xq(1) = 0;
+
+% Delta Modulation process
+for i = 2:length(x)
+    if x(i) &gt; xq(i-1)
+        dm(i) = 1;
+        xq(i) = xq(i-1) + delta;
+    else
+        dm(i) = 0;
+        xq(i) = xq(i-1) - delta;
+    end
+    eq(i) = x(i) - xq(i);
+end
+
+% Plot results
+figure;
+subplot(3,1,1);
+plot(t, x, 'b', 'LineWidth', 1.5);
+title('Original Input Signal');
+xlabel('Time (s)');
+ylabel('Amplitude');
+grid on;
+
+subplot(3,1,2);
+stairs(t, xq, 'r', 'LineWidth', 1.2);
+title('Reconstructed Signal using Delta Modulation');
+xlabel('Time (s)');
+ylabel('Amplitude');
+grid on;
+
+subplot(3,1,3);
+stairs(t, dm, 'k', 'LineWidth', 1.2);
+title('Delta Modulated Bit Stream');
+xlabel('Time (s)');
+ylabel('Bit (0 or 1)');
+ylim([-0.2, 1.2]);
+grid on;</pre></article>
+<article class="section" id="dpsk"><span class="tag">Experiment 10</span><h2>Differential Phase Shift Keying (DPSK)</h2><p class="muted">Aim in manual: To simulate DPSK modulation and non-coherent detection.</p><div class="note">In the photographs supplied, this experiment is shown as a Simulink model and theory/block diagram. A MATLAB code listing for DPSK is not visible, so no replacement code has been invented here.</div><div class="placeholder"><b>Visible in your manual:</b><br>Bernoulli Binary Generator → XNOR → Unit Delay feedback → Switch / carrier product → Filter → Comparator → XNOR detector → DPSK Demod output.</div></article>
+<article class="section" id="qpsk"><span class="tag">Experiment 11</span><h2>QPSK Generation and Detection</h2><p class="muted">Aim in manual: Simulate the QPSK transmitter and receiver. Plot the signals and its constellation diagram.</p><div class="note">The photograph supplied shows the Simulink model and theory, but does not show a QPSK MATLAB code listing. This page therefore records what is actually visible rather than creating different code.</div><div class="placeholder"><b>Visible in your manual:</b><br>Random Integer Generator → Integer to Bit Converter → I/Q branches with sine-wave carrier products and switches → QPSK modulated signal → In-phase and Quadrature demodulators → scopes.</div></article>
+<article class="section" id="rc"><span class="tag">Manual code visible</span><h2>Raised Cosine Filter and Eye Diagram</h2><p class="muted">The supplied photograph shows the following MATLAB code for rolloff factors 0.1 and 0.5.</p><div class="codehead"><h3>MATLAB code</h3><button class="copy" data-copy="rcode">Copy code</button></div><pre id="rcode">close all;
+clear;
+
+rolloff_1 = 0.1;
+rolloff_5 = 0.5;
+
+span = 10;
+sps = 8;
+N = 100;
+
+BP_Data = 2*randi([0 1],N,1)-1;
+
+rcfilt1 = rcosdesign(rolloff_1,span,sps,'sqrt');
+rcfilt5 = rcosdesign(rolloff_5,span,sps,'sqrt');
+
+Up_s1 = upfirdn(BP_Data,rcfilt1,sps,1);
+Up_s5 = upfirdn(BP_Data,rcfilt5,sps,1);
+
+figure;
+subplot(2,1,1);
+plot(Up_s1);
+title('Upsampled signal with rolloff = 0.1');
+
+subplot(2,1,2);
+plot(Up_s5);
+title('Upsampled signal with rolloff=0.5');
+
+figure;
+eyedata1 = buffer(Up_s1,2*sps,sps,'nodelay');
+plot(eyedata1);
+title('Eye diagram with rolloff=0.1');
+
+figure;
+eyedata5 = buffer(Up_s5,2*sps,sps,'nodelay');
+plot(eyedata5);
+title('Eye diagram with rolloff=0.5');</pre></article>
+<article class="section" id="pcm"><span class="tag">Manual code visible</span><h2>Pulse Code Modulation (PCM)</h2><p class="muted">The following is transcribed from the two PCM code photographs you supplied, including the continuation of the plotting section.</p><div class="codehead"><h3>MATLAB code</h3><button class="copy" data-copy="pcmcode">Copy code</button></div><pre id="pcmcode">clc;
+clear;
+close all;
+
+%% Message Signal
+t = 0:0.001:1;          % Time (1s duration, 1kHz sampling)
+fm = 5;                 % Message Frequency (Hz)
+msg = sin(2*pi*fm*t);   % Original message
+
+%% PCM Quantization
+L = 8;                  % Number of quantization levels
+Vmax = max(msg);
+Vmin = min(msg);
+delta = (Vmax - Vmin)/L;  % Step size
+
+%% Quantization index
+index = floor((msg - Vmin)/delta);
+index(index &gt;= L) = L-1;
+index(index &lt; 0) = 0;
+
+%% Quantized signal
+quantized = Vmin + index*delta + delta/2;
+
+%% Encoding (Binary)
+n_bits = log2(L);
+binary_code = de2bi(index, n_bits, 'left-msb');
+
+%% Build PCM bitstream
+encoded_stream = reshape(binary_code', 1, []);
+t_encoded = linspace(0, length(msg), length(encoded_stream));
+
+%% Decoding (Demodulation / Reconstruction)
+decoded = quantized;       % For uniform PCM, quantized = decoded
+
+%% PLOTS
+figure;
+
+% 1. Original Message
+subplot(4,1,1);
+plot(t, msg, 'b','LineWidth',1.2); grid on;
+title('Original Message Signal'); xlabel('Time (s)'); ylabel('Amplitude');
+
+% 2. Quantized (PCM) Signal
+subplot(4,1,2);
+stairs(t, quantized, 'r','LineWidth',1.2); grid on;
+title('PCM Quantized Signal'); xlabel('Time (s)'); ylabel('Amplitude');
+
+% 3. Encoded Bitstream
+subplot(4,1,3);
+stairs(t_encoded, encoded_stream, 'k','LineWidth',1.2); grid on;
+axis([0 50 -0.5 1.5]);  % Show first 50 bits clearly
+title('PCM Encoded Bitstream'); xlabel('Bit Index'); ylabel('Bit Value (0/1)');
+
+% 4. Demodulated (Reconstructed) Signal
+subplot(4,1,4);
+plot(t, decoded, 'm','LineWidth',1.2); grid on;
+title('Demodulated (Reconstructed) Signal'); xlabel('Time (s)'); ylabel('Amplitude');</pre></article>
+</section></div><div class="footer">Manual-based reference · Only visible source code is included · DPSK and QPSK code listings were not present in the supplied photographs.</div>
+</main><script>
+const buttons=[...document.querySelectorAll('.nav button')],sections=[...document.querySelectorAll('.section')];
+buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>x.classList.toggle('active',x===b));sections.forEach(s=>s.classList.toggle('active',s.id===b.dataset.target));}));
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const el=document.getElementById(b.dataset.copy);const txt=el.innerText;try{await navigator.clipboard.writeText(txt);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy code',1400)}catch(e){b.textContent='Select code to copy';}}));
+</script></body></html>
